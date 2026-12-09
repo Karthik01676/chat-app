@@ -1,29 +1,58 @@
 <!DOCTYPE html>
 <html>
 <body>
-  <h3>Chat test</h3>
-  Your name: <input id="me" value="alice">
-  <button onclick="connect()">Connect</button><br><br>
-  Send to: <input id="to" value="bob">
+  <h3>Chat test (with login)</h3>
+  Username: <input id="user"> Password: <input id="pass" type="password">
+  <button onclick="signup()">Sign up</button>
+  <button onclick="login()">Log in</button>
+  <button onclick="connect()">Connect chat</button>
+  <p id="status"></p>
+  <hr>
+  Send to: <input id="to">
   Message: <input id="msg">
   <button onclick="send()">Send</button>
+  <button onclick="loadHistory()">Load history</button>
   <ul id="log"></ul>
 
   <script>
-    let ws;
+    const API = "http://localhost:8000";
+    let token = "", ws;
+    const val = (id) => document.getElementById(id).value;
+    const say = (t) => document.getElementById("status").textContent = t;
+    const add = (t) => document.getElementById("log").innerHTML += "<li>" + t + "</li>";
+
+    async function post(path) {
+      const r = await fetch(API + path, {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({username: val("user"), password: val("pass")})
+      });
+      return [r.ok, await r.json()];
+    }
+    async function signup() {
+      const [ok, d] = await post("/signup");
+      say(ok ? "Account created. Now log in." : d.detail);
+    }
+    async function login() {
+      const [ok, d] = await post("/login");
+      if (ok) { token = d.token; say("Logged in as " + val("user")); }
+      else say(d.detail);
+    }
     function connect() {
-      const me = document.getElementById("me").value;
-      ws = new WebSocket("ws://localhost:8000/ws/" + me);
-      ws.onmessage = (e) => {
-        const d = JSON.parse(e.data);
-        document.getElementById("log").innerHTML += "<li>" + d.from + ": " + d.text + "</li>";
-      };
+      ws = new WebSocket("ws://localhost:8000/ws?token=" + token);
+      ws.onopen = () => say("Chat connected");
+      ws.onclose = () => say("Chat closed (not logged in?)");
+      ws.onmessage = (e) => { const d = JSON.parse(e.data); add(d.from + ": " + d.text); };
     }
     function send() {
-      ws.send(JSON.stringify({
-        to: document.getElementById("to").value,
-        text: document.getElementById("msg").value
-      }));
+      ws.send(JSON.stringify({to: val("to"), text: val("msg")}));
+      add("me: " + val("msg"));
+    }
+    async function loadHistory() {
+      const r = await fetch(API + "/messages/" + val("to") + "?token=" + token);
+      const d = await r.json();
+      add("--- history ---");
+      d.forEach((m) => add(m.from + ": " + m.text));
     }
   </script>
 </body>
