@@ -1,0 +1,48 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chat App</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Screen 1: login / signup -->
+  <div id="auth" class="auth">
+    <h2>Chat App</h2>
+    <input id="user" placeholder="Username">
+    <input id="pass" type="password" placeholder="Password">
+    <button id="loginBtn">Log in</button>
+    <button id="signupBtn" class="secondary">Sign up</button>
+    <p id="authMsg" class="msg"></p>
+  </div>
+
+  <!-- Screen 2: the chat -->
+  <div id="app" class="app hidden">
+    <aside class="sidebar">
+      <div class="me">
+        <span id="meName"></span>
+        <button id="logoutBtn" class="small">Log out</button>
+      </div>
+      <div class="newchat">
+        <input id="newUser" placeholder="Chat with username">
+        <button id="addBtn">Add</button>
+      </div>
+      <ul id="contacts"></ul>
+    </aside>
+
+    <main class="main">
+      <div id="chatTitle" class="title">Select or add a contact</div>
+      <div id="messages" class="messages"></div>
+      <div class="composer">
+        <input id="text" placeholder="Type a message" disabled>
+        <button id="sendBtn" disabled>Send</button>
+      </div>
+      <div id="status" class="status"></div>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
